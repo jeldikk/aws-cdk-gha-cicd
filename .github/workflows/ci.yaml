@@ -1,0 +1,41 @@
+name: CI Pipeline
+
+on:
+    pull_request:
+        branches:
+            - develop
+
+jobs:
+    build:
+        name: Build and Test AWS CDK Typescript Stack
+        runs-on: ubuntu-latest
+        steps:
+            - name: Initiated by User
+              run: echo $GITHUB_ACTOR
+
+            - name: Checkout Code
+              uses: actions/checkout@v4
+
+            - name: Install Node
+              uses: actions/setup-node@v5
+              with:
+                  node_version: 22
+
+            - name: Install cdk globally
+              run: npm install -g aws-cdk
+
+            - name: Install dependencies
+              run: npm ci
+
+            - name: Run Unit Tests
+              run: npm run test
+
+            - name: Synthesize CDK Stack
+              run: cdk synth
+
+            - name: Diff AWS CDK Stack
+              run: "cdk diff --ci --require-approval never --no-asset-metadata"
+              env:
+                  AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+                  AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+                  AWS_DEFAULT_REGION: "ap-south-1"
